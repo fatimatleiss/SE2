@@ -1,9 +1,9 @@
 # dependencies
-/node_modules
+node_modules
 
 # builds
 /dist
-/build
+build
 /out
 /.turbo
 
@@ -33,3 +33,4 @@ pnpm-debug.log*
 
 # misc
 .DS_Store
+coverage

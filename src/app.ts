@@ -14,9 +14,14 @@ export class OrderManagement{
 return this.orders;
     }
     addOrder(item:string,price:number){
-        const order:Order={id:this.orders.length+1,item,price};
+        try{
+const order:Order={id:this.orders.length+1,item,price};
 this.validator.validate(order); 
         this.orders.push(order);
+        }catch(error:any){
+            throw new Error("[OrderManagement] Error adding order :Invalid order");
+        }
+        
     }
     getOrder(id:number){
         return this.getOrders().find(order=>order.id===id);

@@ -8,7 +8,13 @@ const config : Config.InitialOptions ={
     verbose:true,
     collectCoverage:true,
     collectCoverageFrom:['src/**/*.ts'],
-    coverageDirectory:'coverage'
+    coverageDirectory:'coverage',
+    coverageThreshold:{
+        global:{
+            functions: 85,
+            statements:75
+        }
+    }
 
 }
 export default config;
