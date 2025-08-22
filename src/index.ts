@@ -8,8 +8,8 @@ import {
   PriceValidator,       
   MaxPriceValidator,    
   ItemValidator         
-} from "app";
-
+} from "./app";
+import logger from "./util/logger";
 const orders = [
   { id: 1, item: "Sponge", price: 15 },
   { id: 2, item: "Chocolate", price: 20 },
@@ -32,18 +32,18 @@ const newItem = "Marble";
 const newPrice = 22;
 orderManager.addOrder(newItem,newPrice);
 
-console.log("Orders after adding a new order:", orderManager.getOrders());
+logger.info("Orders after adding a new order: %o", orderManager.getOrders());
 
-console.log("Total Revenue:", orderManager.getTotalRevenue());
+logger.info("Total Revenue:"+ orderManager.getTotalRevenue());
 
-console.log("Average Buy Power:", orderManager.getBuyPower());
+logger.info("Average Buy Power:"+orderManager.getBuyPower());
 
 // Fetching an order directly
 const fetchId = 2;
 const fetchedOrder = orderManager.getOrder(fetchId);
-console.log("Order with ID 2:", fetchedOrder);
+logger.info("Order with ID 2: %o", fetchedOrder);
 
 // Attempt to fetch a non-existent order
 const nonExistentId = 10;
 const nonExistentOrder = orders.find(order => order.id === nonExistentId);
-console.log("Order with ID 10 (non-existent):", nonExistentOrder);
+logger.info("Order with ID 10 (non-existent):"+ nonExistentOrder);
