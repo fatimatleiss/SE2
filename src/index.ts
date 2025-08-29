@@ -1,49 +1,8 @@
-
-//this is the list of items
-
-import { 
-  FinanceCalculator, 
-  OrderManagement, 
-  Validator,
-  PriceValidator,       
-  MaxPriceValidator,    
-  ItemValidator         
-} from "./app";
 import logger from "./util/logger";
-const orders = [
-  { id: 1, item: "Sponge", price: 15 },
-  { id: 2, item: "Chocolate", price: 20 },
-  { id: 3, item: "Fruit", price: 18 },
-  { id: 4, item: "Red Velvet", price: 25 },
-  { id: 5, item: "Coffee", price: 8 },
-];
-[
-      new PriceValidator(),
-        new MaxPriceValidator(),
-        new ItemValidator()
-]
- const orderManager = new OrderManagement(new Validator([]),new FinanceCalculator());
-for (const order of orders){
-orderManager.addOrder(order.item,order.price);
-} 
+import { readCSVFile } from "./util/parser";
 
-// Adding a new order directly
-const newItem = "Marble";
-const newPrice = 22;
-orderManager.addOrder(newItem,newPrice);
-
-logger.info("Orders after adding a new order: %o", orderManager.getOrders());
-
-logger.info("Total Revenue:"+ orderManager.getTotalRevenue());
-
-logger.info("Average Buy Power:"+orderManager.getBuyPower());
-
-// Fetching an order directly
-const fetchId = 2;
-const fetchedOrder = orderManager.getOrder(fetchId);
-logger.info("Order with ID 2: %o", fetchedOrder);
-
-// Attempt to fetch a non-existent order
-const nonExistentId = 10;
-const nonExistentOrder = orders.find(order => order.id === nonExistentId);
-logger.info("Order with ID 10 (non-existent):"+ nonExistentOrder);
+async function main(){
+const data = await readCSVFile('src/data/cake orders.csv');
+data.forEach((row)=>logger.info(row));
+}
+main();
