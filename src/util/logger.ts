@@ -24,7 +24,7 @@ const logger = winston.createLogger({
   level: "info",
   transports: [
     new winston.transports.File({ filename: "error.log", dirname: logDir, level: "error", format: logFileFormat }),
-    new winston.transports.File({ filename: "all.log", dirname: logDir, format: logFileFormat }),
+    new winston.transports.File({ filename: "dhkfnkjnfjknkfe.log", dirname: logDir, format: logFileFormat }),
   ],
   exceptionHandlers: [
     new winston.transports.File({ filename: "exceptions.log", dirname: logDir }),
