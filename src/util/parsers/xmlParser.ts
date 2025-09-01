@@ -7,16 +7,19 @@ import { parseStringPromise, Builder } from 'xml2js';
  * @returns Promise<any> – Parsed XML object
  */
 export async function readXMLFile<T = any>(filePath: string): Promise<T> {
-  try {
-    const fileContent = await fs.readFile(filePath, 'utf-8');
-    const result = await parseStringPromise(fileContent, {
-      explicitArray: false, // don’t wrap single elements in arrays
-      mergeAttrs: true      // merge attributes into the object
-    });
-    return result as T;
-  } catch (error) {
-    throw new Error(`Error reading XML file: ${error}`);
-  }
+    try {
+        const fileContent = await fs.readFile(filePath, 'utf-8');
+        if (!fileContent.trim()) {
+            throw new Error('XML file is empty');
+        }
+        const result = await parseStringPromise(fileContent, {
+            explicitArray: false,
+            mergeAttrs: true
+        });
+        return result as T;
+    } catch (error) {
+        throw new Error(`Error reading XML file: ${error}`);
+    }
 }
 
 /**
@@ -27,17 +30,17 @@ export async function readXMLFile<T = any>(filePath: string): Promise<T> {
  * @returns Promise<void>
  */
 export async function writeXMLFile(
-  filePath: string,
-  data: any,
-  pretty: boolean = true
+    filePath: string,
+    data: any,
+    pretty: boolean = true
 ): Promise<void> {
-  try {
-    const builder = new Builder({
-      renderOpts: { pretty, indent: '  ', newline: '\n' }
-    });
-    const xmlString = builder.buildObject(data);
-    await fs.writeFile(filePath, xmlString, 'utf-8');
-  } catch (error) {
-    throw new Error(`Error writing XML file: ${error}`);
-  }
+    try {
+        const builder = new Builder({
+            renderOpts: { pretty, indent: '  ', newline: '\n' }
+        });
+        const xmlString = builder.buildObject(data);
+        await fs.writeFile(filePath, xmlString, 'utf-8');
+    } catch (error) {
+        throw new Error(`Error writing XML file: ${error}`);
+    }
 }
