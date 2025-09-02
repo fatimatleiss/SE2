@@ -6,21 +6,28 @@ import { parseStringPromise, Builder } from 'xml2js';
  * @param filePath - Path to the XML file
  * @returns Promise<any> – Parsed XML object
  */
-export async function readXMLFile<T = any>(filePath: string): Promise<T> {
-    try {
-        const fileContent = await fs.readFile(filePath, 'utf-8');
-        if (!fileContent.trim()) {
-            throw new Error('XML file is empty');
-        }
-        const result = await parseStringPromise(fileContent, {
-            explicitArray: false,
-            mergeAttrs: true
-        });
-        return result as T;
-    } catch (error) {
-        throw new Error(`Error reading XML file: ${error}`);
+export async function readXMLFile<T = any>(filePath: string): Promise<T[]> {
+  try {
+    const fileContent = await fs.readFile(filePath, "utf-8");
+    if (!fileContent.trim()) {
+      throw new Error("XML file is empty");
     }
+    const result = await parseStringPromise(fileContent, {
+      explicitArray: false,
+      mergeAttrs: true,
+    });
+
+    const rows = result?.data?.row;
+    if (!rows) {
+      throw new Error("No <row> elements found in XML");
+    }
+
+    return Array.isArray(rows) ? rows : [rows]; // always array
+  } catch (error) {
+    throw new Error(`Error reading XML file: ${error}`);
+  }
 }
+
 
 /**
  * Writes a JS object/array to an XML file

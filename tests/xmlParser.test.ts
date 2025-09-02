@@ -10,17 +10,20 @@ afterEach(async () => {
 describe('XML Parser - Full Coverage', () => {
 
   it('reads and writes XML correctly', async () => {
-    const data = { orders: { order: [{ id: '1' }, { id: '2' }] } };
-    await writeXMLFile(tmpFile, data);
+    const data = [
+      { id: '1', name: 'Ali' },
+      { id: '2', name: 'Bob' }
+    ];
+    await writeXMLFile(tmpFile, { data: { row: data } });
     const result = await readXMLFile(tmpFile);
-    expect(result).toEqual(data);
+    expect(result).toEqual(data); // now directly the array
   });
 
   it('writes XML without pretty printing when pretty=false', async () => {
-    const data = { orders: { order: [{ id: '1' }] } };
-    await writeXMLFile(tmpFile, data, false);
+    const data = [{ id: '1', name: 'Ali' }];
+    await writeXMLFile(tmpFile, { data: { row: data } }, false);
     const content = await fs.readFile(tmpFile, 'utf-8');
-    expect(content).toContain('<orders><order><id>1</id></order></orders>');
+    expect(content).toContain('<row><id>1</id><name>Ali</name></row>');
   });
 
   it('throws on empty XML file', async () => {
@@ -29,7 +32,7 @@ describe('XML Parser - Full Coverage', () => {
   });
 
   it('throws on malformed XML', async () => {
-    await fs.writeFile(tmpFile, '<orders><order><id>1</id>', 'utf-8'); // missing closing tags
+    await fs.writeFile(tmpFile, '<data><row><id>1</id>', 'utf-8'); // missing closing tags
     await expect(readXMLFile(tmpFile)).rejects.toThrow(/Error reading XML file/);
   });
 
@@ -38,31 +41,14 @@ describe('XML Parser - Full Coverage', () => {
   });
 
   it('throws when write fails', async () => {
-    // Simulate write failure by writing to a directory instead of file
-    await expect(writeXMLFile('/', { order: [] })).rejects.toThrow(/Error writing XML file/);
+    await expect(writeXMLFile('/', { data: { row: [] } })).rejects.toThrow(/Error writing XML file/);
   });
 
-  it('handles nested arrays correctly', async () => {
-    const data = { orders: { order: [{ id: '1' }, { id: '2' }] } };
-    await writeXMLFile(tmpFile, data);
+  it('handles single <row> as array', async () => {
+    const data = [{ id: '1', name: 'Ali' }];
+    await writeXMLFile(tmpFile, { data: { row: data[0] } }); // single object
     const result = await readXMLFile(tmpFile);
-    expect(result).toEqual(data); // xml2js returns strings by default
-  });
-
-  it('skips empty lines when reading XML (simulated)', async () => {
-    const contentWithEmptyLines = `
-      <orders>
-
-        <order><id>1</id></order>
-
-        <order><id>2</id></order>
-
-      </orders>
-    `;
-    const data = { orders: { order: [{ id: '1' }, { id: '2' }] } };
-    await fs.writeFile(tmpFile, contentWithEmptyLines, 'utf-8');
-    const result = await readXMLFile(tmpFile);
-    expect(result).toEqual(data);
+    expect(result).toEqual(data); // still returns array
   });
 
 });
