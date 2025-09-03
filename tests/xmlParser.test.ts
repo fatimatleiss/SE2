@@ -16,7 +16,7 @@ describe('XML Parser - Full Coverage', () => {
     ];
     await writeXMLFile(tmpFile, { data: { row: data } });
     const result = await readXMLFile(tmpFile);
-    expect(result).toEqual(data); // now directly the array
+    expect(result).toEqual(data); 
   });
 
   it('writes XML without pretty printing when pretty=false', async () => {
@@ -32,7 +32,7 @@ describe('XML Parser - Full Coverage', () => {
   });
 
   it('throws on malformed XML', async () => {
-    await fs.writeFile(tmpFile, '<data><row><id>1</id>', 'utf-8'); // missing closing tags
+    await fs.writeFile(tmpFile, '<data><row><id>1</id>', 'utf-8'); 
     await expect(readXMLFile(tmpFile)).rejects.toThrow(/Error reading XML file/);
   });
 
@@ -46,9 +46,9 @@ describe('XML Parser - Full Coverage', () => {
 
   it('handles single <row> as array', async () => {
     const data = [{ id: '1', name: 'Ali' }];
-    await writeXMLFile(tmpFile, { data: { row: data[0] } }); // single object
+    await writeXMLFile(tmpFile, { data: { row: data[0] } }); 
     const result = await readXMLFile(tmpFile);
-    expect(result).toEqual(data); // still returns array
+    expect(result).toEqual(data); 
   });
 
 });

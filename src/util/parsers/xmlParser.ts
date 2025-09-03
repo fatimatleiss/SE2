@@ -22,7 +22,7 @@ export async function readXMLFile<T = any>(filePath: string): Promise<T[]> {
       throw new Error("No <row> elements found in XML");
     }
 
-    return Array.isArray(rows) ? rows : [rows]; // always array
+    return Array.isArray(rows) ? rows : [rows]; 
   } catch (error) {
     throw new Error(`Error reading XML file: ${error}`);
   }

@@ -28,7 +28,7 @@ export async function writeJSONFile(
 ): Promise<void> {
   try {
     const jsonString = pretty
-      ? JSON.stringify(data, null, 2) // 2-space indentation
+      ? JSON.stringify(data, null, 2) 
       : JSON.stringify(data);
 
     await fs.writeFile(filePath, jsonString, 'utf-8');

@@ -30,7 +30,7 @@ describe('JSON Parser - Full Coverage', () => {
   });
 
   it('throws on malformed JSON', async () => {
-    await fs.writeFile(tmpFile, '{"id":1,}', 'utf-8'); // trailing comma
+    await fs.writeFile(tmpFile, '{"id":1,}', 'utf-8'); 
     await expect(readJSONFile(tmpFile)).rejects.toThrow(/Error reading JSON file/);
   });
 
