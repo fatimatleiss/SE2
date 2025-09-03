@@ -1,4 +1,4 @@
-import config  from "../config"; // ✅ use named import
+import config  from "../config"; 
 import winston from "winston";
 
 const { logDir, isDev } = config;

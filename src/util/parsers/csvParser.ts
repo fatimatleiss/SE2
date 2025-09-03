@@ -7,7 +7,7 @@ import { stringify as csvStringify } from 'csv-stringify';
  * @param filePath - Path to the CSV file
  * @returns Promise<string[][]> – 2D array of strings
  */
-export async function readCSVFile(filePath: string, includeHeader: boolean=false): Promise<string[][]> {
+export async function readCSVFile(filePath: string, includeHeader: boolean = false): Promise<string[][]> {
   try {
     const fileContent = await fs.readFile(filePath, 'utf-8');
     return new Promise((resolve, reject) => {
@@ -18,13 +18,14 @@ export async function readCSVFile(filePath: string, includeHeader: boolean=false
           skip_empty_lines: true,
         },
         (err, records: string[][]) => {
-          if (err) reject(err);
-          if (!includeHeader) records.shift(); // Remove header row if not needed
+          if (err) return reject(err); 
+          if (!records) return resolve([]); // safety check for empty/malformed
+          if (!includeHeader) records.shift();
           resolve(records);
         }
       );
     });
-   
+
   } catch (error) {
     throw new Error(`Error reading CSV file: ${error}`);
   }
