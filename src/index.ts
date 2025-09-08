@@ -3,6 +3,8 @@ import { readCSVFile } from "./util/parsers/csvParser";
 import { readJSONFile } from "./util/parsers/jsonParser";
 import { readXMLFile } from "./util/parsers/xmlParser";
 import { CakeBuilder } from "./model/builders/cake.builder";
+import { ToyBuilder } from "./model/builders/Toy.builder";
+import { BookBuilder } from "./model/builders/Book.builder";
 
 export async function main() {
     try {
@@ -40,6 +42,30 @@ export async function main() {
         .setType("birthday");
     const cake = cakeBuilder.build();
     console.log(cake);
+
+    const toyBuilder = new ToyBuilder();
+    toyBuilder
+        .setType("Building Blocks")
+        .setAgeGroup("3-5 years")
+        .setBrand("LEGO")
+        .setMaterial("Plastic")
+        .setBatteryRequired("No")
+        .setEducational("Yes");
+    const toy = toyBuilder.build();
+    console.log(toy);
+ 
+    const bookBuilder = new BookBuilder();
+    bookBuilder
+        .setBookTitle("Harry Potter and the Philosopher's Stone")
+        .setAuthor("J.K. Rowling")
+        .setGenre("Fantasy")
+        .setFormat("Hardcover")
+        .setLanguage("English")
+        .setPublisher("Bloomsbury")
+        .setSpecialEdition("First Edition")
+        .setPackaging("Box");
+    const book = bookBuilder.build();
+    console.log(book);
 }
 
 main();
