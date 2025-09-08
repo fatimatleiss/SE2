@@ -16,8 +16,6 @@ export class Cake implements Item {
     private allergies: string;
     private specialIngredients: string;
     private packagingType: string;
-    private price: number;
-    private quantity: number;
 
     constructor(
         type: string,
@@ -33,9 +31,7 @@ export class Cake implements Item {
         shape: string,
         allergies: string,
         specialIngredients: string,
-        packagingType: string,
-        price: number,
-        quantity: number
+        packagingType: string
     ) {
         this.type = type;
         this.flavor = flavor;
@@ -51,8 +47,6 @@ export class Cake implements Item {
         this.allergies = allergies;
         this.specialIngredients = specialIngredients;
         this.packagingType = packagingType;
-        this.price = price;
-        this.quantity = quantity;
     }
 
    getCategory(): ItemCategory {
@@ -100,11 +94,5 @@ export class Cake implements Item {
     }
     getPackagingType(): string {
         return this.packagingType;
-    }
-    getPrice(): number {
-        return this.price;
-    }
-    getQuantity(): number {
-        return this.quantity;
     }
 }
