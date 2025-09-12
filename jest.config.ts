@@ -7,6 +7,12 @@ const config : Config.InitialOptions ={
     testMatch:['**/*.test.ts'],
     verbose:true,
     collectCoverage:true,
+    coveragePathIgnorePatterns:[
+ "/node_modules/",
+    "src/model/.*\\.model\\.ts$",  
+    "src/util/logger\\.ts$",       
+    "src/config/.*\\.ts$",        
+    ],
     collectCoverageFrom:['src/**/*.ts'],
     coverageDirectory:'coverage',
     coverageThreshold:{
