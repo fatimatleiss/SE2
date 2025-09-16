@@ -1,5 +1,5 @@
-import { Item, ItemCategory } from "./Item.model";
-export class Book implements Item {
+import { IItem, ItemCategory } from "./IItem";
+export class Book implements IItem {
 
     private bookTitle: string;
     private author: string;

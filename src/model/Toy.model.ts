@@ -1,5 +1,6 @@
-import { Item, ItemCategory } from "./Item.model";
-export class Toy implements Item {
+import { IItem ,ItemCategory } from "./IItem";
+
+export class Toy implements IItem {
     private type: string;
     private ageGroup: string;
     private brand: string;

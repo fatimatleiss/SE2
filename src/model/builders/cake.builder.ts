@@ -1,5 +1,6 @@
 import { Cake } from "../Cake.model";
 import logger  from "../../util/logger";
+
 export class CakeBuilder {
     private type!: string;
     private flavor!: string;
@@ -15,6 +16,10 @@ export class CakeBuilder {
     private allergies!: string;
     private specialIngredients!: string;
     private packagingType!: string;
+
+    public static newBuilder(): CakeBuilder {
+        return new CakeBuilder();
+    }
 
     public setType(type: string): CakeBuilder {
         this.type = type;
@@ -97,12 +102,12 @@ export class CakeBuilder {
             this.frostingFlavor,
             this.decorationType,
             this.decorationColor,
-            this.customMessage,
             this.shape,
             this.allergies,
             this.specialIngredients,
             this.packagingType
         ];
+        
 
         for (const prop of requiredProperties) {
             if (!prop) {
