@@ -22,7 +22,7 @@ export class CSVCakeMapper implements IMapper<string[], Cake> {
             .setPackagingType(data[14])
             .build();
     }
-    
+
     reverseMap(data: Cake): string[] {
         return [
             data.getType(),
