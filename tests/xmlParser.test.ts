@@ -4,6 +4,7 @@ import { readXMLFile, writeXMLFile } from '../src/util/parsers/xmlParser';
 const tmpFile = './tmp.xml';
 
 afterEach(async () => {
+  jest.restoreAllMocks(); 
   try { await fs.unlink(tmpFile); } catch {}
 });
 
@@ -16,7 +17,7 @@ describe('XML Parser - Full Coverage', () => {
     ];
     await writeXMLFile(tmpFile, { data: { row: data } });
     const result = await readXMLFile(tmpFile);
-    expect(result).toEqual(data); 
+    expect(result).toEqual(data);
   });
 
   it('writes XML without pretty printing when pretty=false', async () => {
@@ -26,13 +27,31 @@ describe('XML Parser - Full Coverage', () => {
     expect(content).toContain('<row><id>1</id><name>Ali</name></row>');
   });
 
+  it('throws an error if <row> elements are missing', async () => {
+    jest.spyOn(fs, 'readFile').mockResolvedValue(`
+      <data>
+        <notrow>Some content</notrow>
+      </data>
+    `);
+    await expect(readXMLFile('fakepath.xml')).rejects.toThrow(
+      'No <row> elements found in XML'
+    );
+  });
+
+  it('throws an error if <data> is empty', async () => {
+    jest.spyOn(fs, 'readFile').mockResolvedValue(`<data></data>`);
+    await expect(readXMLFile('emptydata.xml')).rejects.toThrow(
+      'No <row> elements found in XML'
+    );
+  });
+
   it('throws on empty XML file', async () => {
     await fs.writeFile(tmpFile, '', 'utf-8');
     await expect(readXMLFile(tmpFile)).rejects.toThrow(/XML file is empty/);
   });
 
   it('throws on malformed XML', async () => {
-    await fs.writeFile(tmpFile, '<data><row><id>1</id>', 'utf-8'); 
+    await fs.writeFile(tmpFile, '<data><row><id>1</id>', 'utf-8');
     await expect(readXMLFile(tmpFile)).rejects.toThrow(/Error reading XML file/);
   });
 
@@ -41,14 +60,17 @@ describe('XML Parser - Full Coverage', () => {
   });
 
   it('throws when write fails', async () => {
-    await expect(writeXMLFile('/', { data: { row: [] } })).rejects.toThrow(/Error writing XML file/);
+    jest.spyOn(fs, 'writeFile').mockImplementation(() => {
+      throw new Error('write failed');
+    });
+    await expect(writeXMLFile(tmpFile, { data: { row: [] } })).rejects.toThrow(/Error writing XML file/);
   });
 
   it('handles single <row> as array', async () => {
     const data = [{ id: '1', name: 'Ali' }];
-    await writeXMLFile(tmpFile, { data: { row: data[0] } }); 
+    await writeXMLFile(tmpFile, { data: { row: data[0] } });
     const result = await readXMLFile(tmpFile);
-    expect(result).toEqual(data); 
+    expect(result).toEqual(data);
   });
 
 });
