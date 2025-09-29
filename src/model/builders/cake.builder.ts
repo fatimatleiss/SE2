@@ -1,5 +1,4 @@
 import { Cake } from "../Cake.model";
-import logger  from "../../util/logger";
 
 export class CakeBuilder {
     private type!: string;
@@ -109,12 +108,6 @@ export class CakeBuilder {
         ];
         
 
-        for (const prop of requiredProperties) {
-            if (!prop) {
-                logger.error("Missing required property for Cake:");
-                throw new Error("Missing required property");
-            }
-        }
 
         return new Cake(
             this.type,
