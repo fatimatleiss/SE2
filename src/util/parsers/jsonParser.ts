@@ -5,7 +5,7 @@ import { promises as fs } from 'fs';
  * @param filePath - Path to the JSON file
  * @returns Promise<T> – Parsed JSON object
  */
-export async function readJSONFile<T = any>(filePath: string): Promise<T> {
+export async function readJSONFile<T = unknown>(filePath: string): Promise<T> {
   try {
     const fileContent = await fs.readFile(filePath, 'utf-8');
     return JSON.parse(fileContent) as T;
@@ -23,7 +23,7 @@ export async function readJSONFile<T = any>(filePath: string): Promise<T> {
  */
 export async function writeJSONFile(
   filePath: string,
-  data: any,
+  data: unknown,
   pretty: boolean = true
 ): Promise<void> {
   try {

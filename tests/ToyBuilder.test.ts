@@ -1,61 +1,67 @@
 import { ToyBuilder } from "../src/model/builders/Toy.builder";
 import { Toy } from "../src/model/Toy.model";
 
-jest.mock("../src/util/logger", () => ({
-  error: jest.fn(),
-}));
-
 describe("ToyBuilder", () => {
-    const requiredProps = {
-        type: "Action Figure",
-        ageGroup: "6+",
-        brand: "Hasbro",
-        material: "Plastic",
-        batteryRequired: "No",
-        educational: "Yes",
-    };
+  const props = {
+    type: "Action Figure",
+    ageGroup: "6+",
+    brand: "Hasbro",
+    material: "Plastic",
+    batteryRequired: "No",
+    educational: "Yes",
+  };
 
-    beforeEach(() => {
-        jest.clearAllMocks();
-    });
+  it("should build a Toy with all properties set", () => {
+    const toy = new ToyBuilder()
+      .setType(props.type)
+      .setAgeGroup(props.ageGroup)
+      .setBrand(props.brand)
+      .setMaterial(props.material)
+      .setBatteryRequired(props.batteryRequired)
+      .setEducational(props.educational)
+      .build();
 
-    it("should build a Toy with all properties set", () => {
-        const toy = new ToyBuilder()
-            .setType(requiredProps.type)
-            .setAgeGroup(requiredProps.ageGroup)
-            .setBrand(requiredProps.brand)
-            .setMaterial(requiredProps.material)
-            .setBatteryRequired(requiredProps.batteryRequired)
-            .setEducational(requiredProps.educational)
-            .build();
+    expect(toy).toBeInstanceOf(Toy);
+    expect(toy.getType()).toBe(props.type);
+    expect(toy.getAgeGroup()).toBe(props.ageGroup);
+    expect(toy.getBrand()).toBe(props.brand);
+    expect(toy.getMaterial()).toBe(props.material);
+    expect(toy.getBatteryRequired()).toBe(props.batteryRequired);
+    expect(toy.getEducational()).toBe(props.educational);
+  });
 
-        expect(toy).toBeInstanceOf(Toy);
-        expect(toy).toMatchObject(requiredProps);
-    });
-    it("should throw an error if any required property is missing", () => {
-        const builder = new ToyBuilder()
-            .setType(requiredProps.type)
-            .setAgeGroup(requiredProps.ageGroup);
+  it("should allow building a Toy with partial properties", () => {
+    const toy = new ToyBuilder()
+      .setType("Puzzle")
+      .setBrand("Ravensburger")
+      .build();
 
-        expect(() => builder.build()).toThrow("Missing required property");
-    });
-    it("should support method chaining", () => {
-        const builder = new ToyBuilder();
-        const result = builder
-            .setType("Action Figure")
-            .setAgeGroup("6+")
-            .setBrand("Hasbro");
-        expect(result).toBeInstanceOf(ToyBuilder);
-    });
-    it("should throw if a property is set to an empty string", () => {
-        const builder = new ToyBuilder()
-            .setType("")
-            .setAgeGroup(requiredProps.ageGroup)
-            .setBrand(requiredProps.brand)
-            .setMaterial(requiredProps.material)
-            .setBatteryRequired(requiredProps.batteryRequired)
-            .setEducational(requiredProps.educational);
+    expect(toy).toBeInstanceOf(Toy);
+    expect(toy.getType()).toBe("Puzzle");
+    expect(toy.getBrand()).toBe("Ravensburger");
+    expect(toy.getAgeGroup()).toBeUndefined();
+    expect(toy.getMaterial()).toBeUndefined();
+  });
 
-        expect(() => builder.build()).toThrow("Missing required property");
-    });
+  it("should support method chaining", () => {
+    const builder = new ToyBuilder();
+    const result = builder
+      .setType("Action Figure")
+      .setAgeGroup("6+")
+      .setBrand("Hasbro");
+
+    expect(result).toBeInstanceOf(ToyBuilder);
+  });
+
+  it("should allow empty strings or any value for properties", () => {
+    const toy = new ToyBuilder()
+      .setType("")
+      .setAgeGroup(" ")
+      .setBrand("123")
+      .build();
+
+    expect(toy.getType()).toBe("");
+    expect(toy.getAgeGroup()).toBe(" ");
+    expect(toy.getBrand()).toBe("123");
+  });
 });

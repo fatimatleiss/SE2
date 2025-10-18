@@ -1,5 +1,4 @@
 import { Book } from "../Book.model";
-import logger  from "../../util/logger";
 
 export class BookBuilder {
     private bookTitle!: string;
@@ -11,6 +10,9 @@ export class BookBuilder {
     private specialEdition!: string;
     private packaging!: string;
 
+    public static newBuilder(): BookBuilder {
+        return new BookBuilder();
+    }
     public setBookTitle(bookTitle: string): BookBuilder {
         this.bookTitle = bookTitle;
         return this;
@@ -52,23 +54,6 @@ export class BookBuilder {
     }
 
     public build(): Book {
-        const requiredProperties = [
-            this.bookTitle,
-            this.author,
-            this.genre,
-            this.format,
-            this.language,
-            this.publisher,
-            this.specialEdition,
-            this.packaging
-        ];
-
-        for (const prop of requiredProperties) {
-            if (!prop) {
-                logger.error("Missing required property for Book:");
-                throw new Error("Missing required property");
-            }
-        }
 
         return new Book(
             this.bookTitle,

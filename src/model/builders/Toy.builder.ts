@@ -1,5 +1,4 @@
 import { Toy } from "../Toy.model";
-import logger from "../../util/logger";
 
 export class ToyBuilder {
     private type!: string;
@@ -8,6 +7,10 @@ export class ToyBuilder {
     private material!: string;
     private batteryRequired!: string;
     private educational!: string;
+
+  public static newBuilder(): ToyBuilder {
+        return new ToyBuilder();
+    }
 
     public setType(type: string): ToyBuilder {
         this.type = type;
@@ -40,21 +43,6 @@ export class ToyBuilder {
     }
 
     build(): Toy {
-        const requiredProperties = [
-            this.type,
-            this.ageGroup,
-            this.brand,
-            this.material,
-            this.batteryRequired,
-            this.educational
-        ];
-
-        for (const prop of requiredProperties) {
-            if (!prop) {
-                logger.error("Missing required property for Toy:");
-                throw new Error("Missing required property");
-            }
-        }
 
         return new Toy(
             this.type,

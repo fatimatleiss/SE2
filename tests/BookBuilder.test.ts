@@ -1,117 +1,93 @@
 import { BookBuilder } from "../src/model/builders/Book.builder";
 import { Book } from "../src/model/Book.model";
 
-jest.mock("../src/util/logger", () => ({
-  error: jest.fn(),
-}));
-
 describe("BookBuilder", () => {
-  const validProps = {
-    bookTitle: "Harry Potter and the Philosopher's Stone",
-    author: "J.K. Rowling",
-    genre: "Fantasy",
+  const props = {
+    bookTitle: "The Great Gatsby",
+    author: "F. Scott Fitzgerald",
+    genre: "Novel",
     format: "Hardcover",
     language: "English",
-    publisher: "Bloomsbury",
-    specialEdition: "First Edition",
-    packaging: "Box",
+    publisher: "Scribner",
+    specialEdition: "Anniversary Edition",
+    packaging: "Box Set",
   };
 
- beforeEach(() => {
-    jest.clearAllMocks();// ℹ️ Note : clear mock calls before each test to avoid tests interfering with each other
+  it("should create a new builder using the static newBuilder method", () => {
+    const builder = BookBuilder.newBuilder();
+    expect(builder).toBeInstanceOf(BookBuilder);
   });
 
-  it("should create a Book with all valid properties", () => {
+  it("should build a Book with all properties set", () => {
     const book = new BookBuilder()
-      .setBookTitle(validProps.bookTitle)
-      .setAuthor(validProps.author)
-      .setGenre(validProps.genre)
-      .setFormat(validProps.format)
-      .setLanguage(validProps.language)
-      .setPublisher(validProps.publisher)
-      .setSpecialEdition(validProps.specialEdition)
-      .setPackaging(validProps.packaging)
+      .setBookTitle(props.bookTitle)
+      .setAuthor(props.author)
+      .setGenre(props.genre)
+      .setFormat(props.format)
+      .setLanguage(props.language)
+      .setPublisher(props.publisher)
+      .setSpecialEdition(props.specialEdition)
+      .setPackaging(props.packaging)
       .build();
 
     expect(book).toBeInstanceOf(Book);
-    expect(book.getBookTitle()).toBe(validProps.bookTitle);
-    expect(book.getAuthor()).toBe(validProps.author);
-    expect(book.getGenre()).toBe(validProps.genre);
-    expect(book.getFormat()).toBe(validProps.format);
-    expect(book.getLanguage()).toBe(validProps.language);
-    expect(book.getPublisher()).toBe(validProps.publisher);
-    expect(book.getSpecialEdition()).toBe(validProps.specialEdition);
-    expect(book.getPackaging()).toBe(validProps.packaging);
+    expect(book.getBookTitle()).toBe(props.bookTitle);
+    expect(book.getAuthor()).toBe(props.author);
+    expect(book.getGenre()).toBe(props.genre);
+    expect(book.getFormat()).toBe(props.format);
+    expect(book.getLanguage()).toBe(props.language);
+    expect(book.getPublisher()).toBe(props.publisher);
+    expect(book.getSpecialEdition()).toBe(props.specialEdition);
+    expect(book.getPackaging()).toBe(props.packaging);
   });
 
-  it("should throw an error if a required property is missing", () => {
-    const builder = new BookBuilder()
-      .setAuthor(validProps.author)
-      .setGenre(validProps.genre)
-      .setFormat(validProps.format)
-      .setLanguage(validProps.language)
-      .setPublisher(validProps.publisher)
-      .setSpecialEdition(validProps.specialEdition)
-      .setPackaging(validProps.packaging);
-
-    expect(() => builder.build()).toThrow("Missing required property");
-  });
-
-  it("should support method chaining", () => {
-    const returned = new BookBuilder()
-      .setBookTitle(validProps.bookTitle)
-      .setAuthor(validProps.author);
-
-    expect(returned).toBeInstanceOf(BookBuilder);
-  });
-
-  it("should allow chaining multiple setters and still build correctly", () => {
+  it("should allow building a Book with partial properties", () => {
     const book = new BookBuilder()
-      .setBookTitle(validProps.bookTitle)
-      .setAuthor(validProps.author)
-      .setGenre(validProps.genre)
-      .setFormat(validProps.format)
-      .setLanguage(validProps.language)
-      .setPublisher(validProps.publisher)
-      .setSpecialEdition(validProps.specialEdition)
-      .setPackaging(validProps.packaging)
+      .setBookTitle("1984")
+      .setAuthor("George Orwell")
       .build();
 
-    expect(book.getBookTitle()).toBe(validProps.bookTitle);
-    expect(book.getAuthor()).toBe(validProps.author);
+    expect(book).toBeInstanceOf(Book);
+    expect(book.getBookTitle()).toBe("1984");
+    expect(book.getAuthor()).toBe("George Orwell");
+    expect(book.getGenre()).toBeUndefined();
+    expect(book.getFormat()).toBeUndefined();
+    expect(book.getLanguage()).toBeUndefined();
+    expect(book.getPublisher()).toBeUndefined();
+    expect(book.getSpecialEdition()).toBeUndefined();
+    expect(book.getPackaging()).toBeUndefined();
   });
 
-    it("should throw if a required property is an empty string", () => {
-  const builder = new BookBuilder()
-    .setBookTitle("")
-    .setAuthor(validProps.author)
-    .setGenre(validProps.genre)
-    .setFormat(validProps.format)
-    .setLanguage(validProps.language)
-    .setPublisher(validProps.publisher)
-    .setSpecialEdition(validProps.specialEdition)
-    .setPackaging(validProps.packaging);
+  it("should support method chaining for all setters", () => {
+    const builder = new BookBuilder();
+    const chained = builder
+      .setBookTitle("Chain Title")
+      .setAuthor("Chain Author")
+      .setGenre("Chain Genre")
+      .setFormat("Chain Format")
+      .setLanguage("Chain Language")
+      .setPublisher("Chain Publisher")
+      .setSpecialEdition("Chain Edition")
+      .setPackaging("Chain Packaging");
+    expect(chained).toBeInstanceOf(BookBuilder);
+  });
 
-  expect(() => builder.build()).toThrow("Missing required property");
-});
+  it("should build even if no properties are set", () => {
+    const book = new BookBuilder().build();
+    expect(book).toBeInstanceOf(Book);
+    expect(book.getBookTitle()).toBeUndefined();
+    expect(book.getAuthor()).toBeUndefined();
+  });
 
-  it("should build independent objects when builder is reused", () => {
-    const builder = new BookBuilder()
-      .setBookTitle(validProps.bookTitle)
-      .setAuthor(validProps.author)
-      .setGenre(validProps.genre)
-      .setFormat(validProps.format)
-      .setLanguage(validProps.language)
-      .setPublisher(validProps.publisher)
-      .setSpecialEdition(validProps.specialEdition)
-      .setPackaging(validProps.packaging);
+  it("should allow empty or unusual values", () => {
+    const book = new BookBuilder()
+      .setBookTitle("")
+      .setAuthor(" ")
+      .setGenre("123")
+      .build();
 
-    const book1 = builder.build();
-
-    builder.setBookTitle("Refactoring");
-    const book2 = builder.build();
-
-    expect(book1.getBookTitle()).toBe(validProps.bookTitle); // original unchanged
-    expect(book2.getBookTitle()).toBe("Refactoring");        // new build reflects update
+    expect(book.getBookTitle()).toBe("");
+    expect(book.getAuthor()).toBe(" ");
+    expect(book.getGenre()).toBe("123");
   });
 });
