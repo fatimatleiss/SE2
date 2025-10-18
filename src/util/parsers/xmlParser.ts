@@ -6,7 +6,7 @@ import { parseStringPromise, Builder } from 'xml2js';
  * @param filePath - Path to the XML file
  * @returns Promise<any> – Parsed XML object
  */
-export async function readXMLFile<T = any>(filePath: string): Promise<T[]> {
+export async function readXMLFile<T = unknown>(filePath: string): Promise<T[]> {
   try {
     const fileContent = await fs.readFile(filePath, "utf-8");
     if (!fileContent.trim()) {
@@ -38,7 +38,7 @@ export async function readXMLFile<T = any>(filePath: string): Promise<T[]> {
  */
 export async function writeXMLFile(
     filePath: string,
-    data: any,
+    data: unknown,
     pretty: boolean = true
 ): Promise<void> {
     try {

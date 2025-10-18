@@ -1,75 +1,78 @@
-import logger from "./util/logger";
 import { readCSVFile } from "./util/parsers/csvParser";
+import { CSVCakeMapper } from "./mappers/Cake.mapper";
+import { OrderMapper } from "./mappers/Order.mapper";
+import { CakeValidator } from "./validators/CakeValidator";
+import { BookValidator } from "./validators/BookValidator";
+import { JSONBookMapper } from "./mappers/Book.mapper";
+import { XMLToyMapper } from "./mappers/Toy.mapper";
+import { ToyValidator } from "./validators/ToyValidator";
 import { readJSONFile } from "./util/parsers/jsonParser";
 import { readXMLFile } from "./util/parsers/xmlParser";
-import { CakeBuilder } from "./model/builders/cake.builder";
-import { ToyBuilder } from "./model/builders/Toy.builder";
-import { BookBuilder } from "./model/builders/Book.builder";
-import { CSVCakeMapper } from "./mappers/Cake.mapper";
-import { CSVOrderMapper } from "./mappers/Order.mapper";
-import { JsonBookMapper } from "./mappers/Book.mapper";
-import { XMLToyMapper } from "./mappers/Toy.mapper";
 
 export async function main() {
-    try {
-        const csvData = await readCSVFile('src/data/cake orders.csv');
-        csvData.forEach(row => logger.info(row));
+  try {
+    const xmldata: Record<string, unknown>[] = await readXMLFile('src/data/toy orders.xml');
+    console.log("Raw XML data:", JSON.stringify(xmldata, null, 2));
+    const toyMapper = new XMLToyMapper(new ToyValidator());
+    const toyOrderMapper = new OrderMapper(toyMapper);
 
-        const xmlData = await readXMLFile("src/data/toy orders.xml");
-        xmlData.forEach((row) => {
-            logger.info(JSON.stringify(row, null, 2));
-        });
+    const orders = xmldata.map((item, i) => {
+      try {
+        return toyOrderMapper.map(item);
+      } catch (err: unknown) {
+        console.error(`Failed to map item at index ${i}: ${(err as Error).message}`);
+        return null;
+      }
+    }).filter(Boolean);
 
-        const jsonDataRaw = await readJSONFile('src/data/book orders.json');
-        const jsonData = Array.isArray(jsonDataRaw) ? jsonDataRaw : [];
-        jsonData.forEach(row => logger.info(JSON.stringify(row, null, 2)));
+    console.log("List of orders:", orders);
+  } catch (err: unknown) {
+    console.error("Error reading XML or mapping orders:", (err as Error).message);
+  }
 
-    } catch (error) {
-        logger.error("Error processing files:", error);
-    }
+  try {
+    const bookDataRaw: unknown = await readJSONFile('src/data/book orders.json');
+    const bookData: Record<string, unknown>[] = Array.isArray(bookDataRaw) ? bookDataRaw : [];
+    console.log("Raw JSON data:", JSON.stringify(bookData, null, 2));
+    const bookMapper = new JSONBookMapper(new BookValidator());
+    const bookOrderMapper = new OrderMapper(bookMapper);
+    const orders = bookData.map((item, i) => {
+      try {
+        return bookOrderMapper.map(item);
+      } catch (err: unknown) {
+        console.error(`Failed to map item at index ${i}: ${(err as Error).message}`);
+        return null;
+      }
+    }).filter(Boolean);
+    console.log("List of book orders:", orders);
+    bookData.forEach((item, i) => {
+      console.log(`Book order at index ${i}:`, JSON.stringify(item, null, 2));
+    });
+  } catch (err: unknown) {
+    console.error("Error reading JSON or mapping book orders:", (err as Error).message);
+  }
+  
+  try {
+    const csvdata: string[][] = await readCSVFile('src/data/cake orders.csv');
+    console.log("Raw CSV data:", JSON.stringify(csvdata, null, 2));
 
-    const data = await readCSVFile('src/data/cake orders.csv');
-    const cakeMapper = new CSVCakeMapper();
-    const orderMapper = new CSVOrderMapper(cakeMapper);
-    const Cakeorders = data.map(orderMapper.map.bind(orderMapper));
-    logger.info("List of orders :\n %o", Cakeorders);
+    const cakeMapper = new CSVCakeMapper(new CakeValidator());
+    const cakeOrderMapper = new OrderMapper(cakeMapper);
 
+    const orders = csvdata.map((row, i) => {
+      try {
+        return cakeOrderMapper.map(row);
+      } catch (err: unknown) {
+        console.error(`Failed to map row ${i}: ${(err as Error).message}`);
+        return null;
+      }
+    }).filter(Boolean);
 
-    // const JSONdata = await readJSONFile('src/data/book orders.json');
-    // const BookMapper = new JsonBookMapper();
-    // const BookOrderMapper = new CSVOrderMapper(BookMapper);
-    // const BookOrders = JSONdata.map(BookOrderMapper.map.bind(BookOrderMapper));
-    // logger.info("List of orders :\n %o", BookOrders);
+    console.log("List of cake orders:", orders);
+  } catch (err: unknown) {
+    console.error("Error reading CSV or mapping cake orders:", (err as Error).message);
+  }
 
-    const xmldata = await readXMLFile('src/data/book orders.xml');
-    const ToyMapper = new XMLToyMapper();
-    const ToyOrderMapper = new CSVOrderMapper(ToyMapper);
-    const orderss = xmldata.map(ToyOrderMapper.map.bind(ToyOrderMapper));
-    logger.info("List of orders :\n %o", orderss);
-
-    const toyBuilder = new ToyBuilder();
-    toyBuilder
-        .setType("Building Blocks")
-        .setAgeGroup("3-5 years")
-        .setBrand("LEGO")
-        .setMaterial("Plastic")
-        .setBatteryRequired("No")
-        .setEducational("Yes");
-    const toy = toyBuilder.build();
-    console.log(toy);
- 
-    const bookBuilder = new BookBuilder();
-    bookBuilder
-        .setBookTitle("Harry Potter and the Philosopher's Stone")
-        .setAuthor("J.K. Rowling")
-        .setGenre("Fantasy")
-        .setFormat("Hardcover")
-        .setLanguage("English")
-        .setPublisher("Bloomsbury")
-        .setSpecialEdition("First Edition")
-        .setPackaging("Box");
-    const book = bookBuilder.build();
-    console.log(book);
 }
 
 main();

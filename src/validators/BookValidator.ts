@@ -1,13 +1,14 @@
 export interface IBookValidator {
-  validate(json: any): void;
+  validate(json: unknown): void;
 }
 
 export class BookValidator implements IBookValidator {
-  validate(json: any): void {
-
+  validate(json: unknown): void {
     if (typeof json !== "object" || json === null) {
       throw new Error("Input must be a valid object");
     }
+
+    const obj = json as Record<string, unknown>;
 
     const requiredFields = [
       "bookTitle",
@@ -21,7 +22,7 @@ export class BookValidator implements IBookValidator {
     ];
 
     for (const field of requiredFields) {
-      const value = json[field];
+      const value = obj[field];
 
       if (value === undefined || value === null) {
         throw new Error(`Missing required field: ${field}`);
@@ -40,16 +41,19 @@ export class BookValidator implements IBookValidator {
       }
     }
 
-    if (json.customNote !== undefined && json.customNote !== null) {
-      if (typeof json.customNote !== "string") {
-        throw new Error("Invalid type for field: customNote, expected string");
+    const customNote = obj["customNote"];
+    if (customNote !== undefined && customNote !== null) {
+      if (typeof customNote !== "string") {
+        throw new Error(
+          "Invalid type for field: customNote, expected string"
+        );
       }
 
-      if (json.customNote.trim().length === 0) {
+      if (customNote.trim().length === 0) {
         throw new Error("customNote cannot be empty or whitespace");
       }
 
-      if (json.customNote.length > 100) {
+      if (customNote.length > 100) {
         throw new Error("customNote too long, max length is 100");
       }
     }

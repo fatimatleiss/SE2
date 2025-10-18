@@ -3,34 +3,35 @@ import { IMapper } from "./IMapper";
 import { BookBuilder } from "../model/builders/Book.builder";
 import { IBookValidator } from "../validators/BookValidator";
 
-export class JsonBookMapper implements IMapper<any, Book> {
-  constructor(private validator: IBookValidator) {}
+export class JSONBookMapper implements IMapper<Record<string, unknown>, Book> {
 
-  map(json: any): Book {
-    this.validator.validate(json);
+    constructor(private validator: IBookValidator) {}
 
-    return new BookBuilder()
-      .setBookTitle(json.bookTitle)
-      .setAuthor(json.author)
-      .setGenre(json.genre)
-      .setFormat(json.format)
-      .setLanguage(json.language)
-      .setPublisher(json.publisher)
-      .setSpecialEdition(json.specialEdition)
-      .setPackaging(json.packaging)
-      .build();
-  }
+    map(data: Record<string, unknown>): Book {
+        this.validator.validate(data);
 
-  reverseMap(book: Book): any {
-    return {
-      bookTitle: book.getBookTitle(),
-      author: book.getAuthor(),
-      genre: book.getGenre(),
-      format: book.getFormat(),
-      language: book.getLanguage(),
-      publisher: book.getPublisher(),
-      specialEdition: book.getSpecialEdition(),
-      packaging: book.getPackaging(),
-    };
-  }
+        return new BookBuilder()
+            .setBookTitle(String(data.bookTitle))
+            .setAuthor(String(data.author))
+            .setGenre(String(data.genre))
+            .setFormat(String(data.format))
+            .setLanguage(String(data.language))
+            .setPublisher(String(data.publisher))
+            .setSpecialEdition(String(data.specialEdition))
+            .setPackaging(String(data.packaging))
+            .build();
+    }
+
+    reverseMap(book: Book): Record<string, unknown> {
+        return {
+            bookTitle: book.getBookTitle(),
+            author: book.getAuthor(),
+            genre: book.getGenre(),
+            format: book.getFormat(),
+            language: book.getLanguage(),
+            publisher: book.getPublisher(),
+            specialEdition: book.getSpecialEdition(),
+            packaging: book.getPackaging()
+        };
+    }
 }

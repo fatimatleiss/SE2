@@ -43,15 +43,6 @@ export class ToyBuilder {
     }
 
     build(): Toy {
-        const requiredProperties = [
-            this.type,
-            this.ageGroup,
-            this.brand,
-            this.material,
-            this.batteryRequired,
-            this.educational
-        ];
-
 
         return new Toy(
             this.type,

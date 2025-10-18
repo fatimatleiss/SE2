@@ -1,10 +1,15 @@
 import { Cake } from "../model/Cake.model";
 import { IMapper } from "./IMapper";
 import { CakeBuilder } from "../model/builders/cake.builder";
+import { ICakeValidator } from "../validators/CakeValidator";
 
 export class CSVCakeMapper implements IMapper<string[], Cake> {
 
+    constructor(private validator: ICakeValidator) {}
+
     map(data: string[]): Cake {
+        this.validator.validate(data);
+
         return CakeBuilder.newBuilder()
             .setType(data[1])
             .setFlavor(data[2])

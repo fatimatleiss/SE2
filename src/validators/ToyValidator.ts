@@ -1,24 +1,26 @@
 export interface IToyValidator {
-  validate(json: any): void;
+  validate(json: unknown): void;
 }
 
 export class ToyValidator implements IToyValidator {
-  validate(json: any): void {
+  validate(json: unknown): void {
     if (typeof json !== "object" || json === null) {
       throw new Error("Input must be a valid object");
     }
 
+    const obj = json as Record<string, unknown>;
+
     const requiredFields = [
-      "type",
-      "ageGroup",
-      "brand",
-      "material",
-      "batteryRequired",
-      "educational",
+      "Type",
+      "AgeGroup",
+      "Brand",
+      "Material",
+      "BatteryRequired",
+      "Educational",
     ];
 
     for (const field of requiredFields) {
-      const value = json[field];
+      const value = obj[field];
 
       if (value === undefined || value === null) {
         throw new Error(`Missing required field: ${field}`);
@@ -34,18 +36,6 @@ export class ToyValidator implements IToyValidator {
 
       if (value.length > 255) {
         throw new Error(`Field too long: ${field}, max length is 255`);
-      }
-    }
-
-    if (json.customNote !== undefined && json.customNote !== null) {
-      if (typeof json.customNote !== "string") {
-        throw new Error("Invalid type for field: customNote, expected string");
-      }
-      if (json.customNote.trim().length === 0) {
-        throw new Error("customNote cannot be empty or whitespace");
-      }
-      if (json.customNote.length > 100) {
-        throw new Error("customNote too long, max length is 100");
       }
     }
   }

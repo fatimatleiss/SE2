@@ -1,18 +1,18 @@
-import { JsonBookMapper } from "../src/mappers/Book.mapper";
+import { JSONBookMapper } from "../src/mappers/Book.mapper";
 import { BookBuilder } from "../src/model/builders/Book.builder";
 import { Book } from "../src/model/Book.model";
 import { IBookValidator } from "../src/validators/BookValidator";
 
-describe("JsonBookMapper - Comprehensive Tests", () => {
+describe("JSONBookMapper - Comprehensive Tests", () => {
   let validatorMock: IBookValidator;
-  let mapper: JsonBookMapper;
+  let mapper: JSONBookMapper;
 
   beforeEach(() => {
     validatorMock = { validate: jest.fn() };
-    mapper = new JsonBookMapper(validatorMock);
+    mapper = new JSONBookMapper(validatorMock);
   });
 
-  const validJson = {
+  const validJson: Record<string, unknown> = {
     bookTitle: "1984",
     author: "George Orwell",
     genre: "Dystopian",
@@ -38,7 +38,7 @@ describe("JsonBookMapper - Comprehensive Tests", () => {
   });
 
   it("should reverse map Book to JSON correctly", () => {
-    const book: Book = BookBuilder.newBuilder()
+    const book: Book = new BookBuilder()
       .setBookTitle("The Hobbit")
       .setAuthor("J.R.R. Tolkien")
       .setGenre("Fantasy")
@@ -64,7 +64,7 @@ describe("JsonBookMapper - Comprehensive Tests", () => {
   });
 
   it("should call validator and propagate its errors", () => {
-    const invalidJson = { invalid: "data" };
+    const invalidJson: Record<string, unknown> = { invalid: "data" };
     (validatorMock.validate as jest.Mock).mockImplementation(() => {
       throw new Error("Invalid JSON");
     });

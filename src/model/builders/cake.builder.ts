@@ -91,24 +91,7 @@ export class CakeBuilder {
     }
 
     build(): Cake {
-        const requiredProperties = [
-            this.type,
-            this.flavor,
-            this.filling,
-            this.size,
-            this.layers,
-            this.frostingType,
-            this.frostingFlavor,
-            this.decorationType,
-            this.decorationColor,
-            this.shape,
-            this.allergies,
-            this.specialIngredients,
-            this.packagingType
-        ];
-        
-
-
+       
         return new Cake(
             this.type,
             this.flavor,

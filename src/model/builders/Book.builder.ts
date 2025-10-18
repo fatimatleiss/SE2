@@ -1,5 +1,4 @@
 import { Book } from "../Book.model";
-import logger  from "../../util/logger";
 
 export class BookBuilder {
     private bookTitle!: string;
@@ -55,16 +54,6 @@ export class BookBuilder {
     }
 
     public build(): Book {
-        const requiredProperties = [
-            this.bookTitle,
-            this.author,
-            this.genre,
-            this.format,
-            this.language,
-            this.publisher,
-            this.specialEdition,
-            this.packaging
-        ];
 
         return new Book(
             this.bookTitle,
